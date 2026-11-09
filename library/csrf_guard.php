@@ -20,7 +20,7 @@ if (!defined('CONFIG')) {
 require_once(__DIR__ . '/csrf.php');
 
 if (!defined('CSRF_ENFORCE')) {
-    define('CSRF_ENFORCE', false);
+    define('CSRF_ENFORCE', true);
 }
 
 /**
