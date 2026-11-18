@@ -654,6 +654,28 @@ function renderBatchList() {
         sub.textContent = labels[item.state] || (item.book ? item.book.author : '');
         text.appendChild(title);
         text.appendChild(sub);
+
+        // ページ数が取得できなかった本は、その場で入力できるようにする
+        // （未設定のまま追加すると、あとで本の詳細から入力し直す必要があるため）
+        if (item.book && !(parseInt(item.book.pages, 10) > 0) && ['found', 'failed'].includes(item.state)) {
+            const pagesRow = document.createElement('div');
+            pagesRow.className = 'flex items-center gap-1 mt-1 text-xs text-amber-600 dark:text-amber-400';
+            const pagesLabel = document.createElement('span');
+            pagesLabel.textContent = 'ページ数未取得';
+            const pagesInput = document.createElement('input');
+            pagesInput.type = 'number';
+            pagesInput.min = '1';
+            pagesInput.max = '99999';
+            pagesInput.inputMode = 'numeric';
+            pagesInput.placeholder = '入力';
+            pagesInput.className = 'w-16 px-1 py-0.5 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 rounded text-xs text-gray-800 dark:text-gray-200';
+            pagesInput.value = item.manualPages || '';
+            pagesInput.addEventListener('input', () => { item.manualPages = pagesInput.value; });
+            pagesRow.appendChild(pagesLabel);
+            pagesRow.appendChild(pagesInput);
+            text.appendChild(pagesRow);
+        }
+
         row.appendChild(text);
 
         if (['found', 'notfound', 'error', 'failed'].includes(item.state)) {
@@ -699,7 +721,7 @@ async function addBatchBooksToShelf() {
                     author: book.author,
                     image_url: book.image_url,
                     detail_url: book.detail_url,
-                    pages: book.pages,
+                    pages: (parseInt(book.pages, 10) > 0) ? book.pages : (parseInt(item.manualPages, 10) || 0),
                     status: status,
                     categories: book.categories
                 })

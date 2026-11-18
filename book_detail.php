@@ -326,7 +326,7 @@ if (checkLogin()) {
                 $progress_check_sql = "SELECT COUNT(*) FROM b_book_event WHERE user_id = ? AND book_id = ?";
                 $progress_count = $g_db->getOne($progress_check_sql, [$mine_user_id, (int)$_POST['book_id']]);
                 
-                if ($progress_count == 0 && $current_book['total_page'] > 0) {
+                if ($progress_count == 0) {
                     // updateBookのイベント作成を抑制
                     $_SESSION['suppress_book_event'] = true;
                 }
@@ -350,7 +350,7 @@ if (checkLogin()) {
                 $progress_check_sql = "SELECT COUNT(*) FROM b_book_event WHERE user_id = ? AND book_id = ?";
                 $progress_count = $g_db->getOne($progress_check_sql, [$mine_user_id, (int)$_POST['book_id']]);
                 
-                if ($progress_count == 0 && $current_book['total_page'] > 0) {
+                if ($progress_count == 0) {
                     // 読書進捗がない場合、読了日に読了イベントを作成（X投稿なし）
                     // createEvent関数を使用して、読了日を指定し、X投稿を抑制
                     createEvent(
@@ -431,7 +431,7 @@ if (checkLogin()) {
                             $book_info_sql = "SELECT total_page FROM b_book_list WHERE user_id = ? AND book_id = ?";
                             $book_info = $g_db->getRow($book_info_sql, [$mine_user_id, (int)$_POST['book_id']]);
                             
-                            if ($book_info && $book_info['total_page'] > 0) {
+                            if ($book_info) {
                                 // updateBookのイベント作成を抑制
                                 $_SESSION['suppress_book_event'] = true;
                             }
@@ -446,7 +446,7 @@ if (checkLogin()) {
                         $progress_check_sql = "SELECT COUNT(*) FROM b_book_event WHERE user_id = ? AND book_id = ?";
                         $progress_count = $g_db->getOne($progress_check_sql, [$mine_user_id, (int)$_POST['book_id']]);
                         
-                        if ($progress_count == 0 && isset($book_info) && $book_info['total_page'] > 0) {
+                        if ($progress_count == 0 && isset($book_info) && $book_info) {
                             // 読書進捗がない場合、読了日に読了イベントを作成（X投稿なし）
                             createEvent(
                                 $mine_user_id, 

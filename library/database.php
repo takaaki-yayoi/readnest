@@ -1013,7 +1013,8 @@ function updateBook($user_id, $book_id, $status, $rating, $comment, $finished_da
   $params = array($status, $rating, $comment);
   
   // 読了・既読状態に変更する場合は、current_pageをtotal_pageに更新
-  if (($status == READING_FINISH || $status == READ_BEFORE) && $book_info) {
+  // （総ページ数が未設定の本は、読んだページ数を0で消さないようそのままにする）
+  if (($status == READING_FINISH || $status == READ_BEFORE) && $book_info && (int)$book_info['total_page'] > 0) {
     $sql .= ', current_page=?';
     $params[] = $book_info['total_page'];
   }
@@ -1046,8 +1047,11 @@ function updateBook($user_id, $book_id, $status, $rating, $comment, $finished_da
     // 読了に変更された場合（既に読了でない場合）
     if ($book_info['old_status'] != READING_FINISH && $book_info['old_status'] != READ_BEFORE) {
       // 読書イベントを作成（全ページ読了）
+      // 総ページ数が未設定の本でも読了イベントは作る（読書活動・ランキングの表紙はイベントから表示するため）
       if ($book_info['total_page'] > 0) {
         createEvent((int)$user_id, (int)$book_id, '読了', (int)$book_info['total_page']);
+      } else {
+        createEvent((int)$user_id, (int)$book_id, '読了', (int)$book_info['current_page']);
       }
     }
     // すでに読了だが、current_pageがtotal_pageでない場合も読了イベントを作成
@@ -1198,19 +1202,19 @@ function createEvent($user_id, $book_id, $memo, $number_of_pages, $event_date = 
   // check if the same page submission
   //if($number_of_pages == $current_page) return;
 
-  // 総ページ数が0の場合はエラーを防ぐ
-  if ($book_page_num == 0) {
-    $g_db->rollback();
-    $g_db->autoCommit(true);
-    return DB_OPERATE_FAILED;
-  }
+  // 総ページ数が未設定(0)の本でも進捗は記録する
+  // （まとめて登録などでページ数が取れずに追加された本で、進捗更新・読了が記録されなかったため）
+  // 総ページ数が分からないので、ページ数だけで読了とはみなさない
+  if ($book_page_num > 0) {
+    if($number_of_pages > $book_page_num) {
+      $number_of_pages = $book_page_num;
+    }
 
-  if($number_of_pages > $book_page_num) {
-    $number_of_pages = $book_page_num;
-  }
-  
-  if($number_of_pages == $book_page_num) {
-    $status = READING_FINISH;
+    if($number_of_pages == $book_page_num) {
+      $status = READING_FINISH;
+    } else {
+      $status = READING_NOW;
+    }
   } else {
     $status = READING_NOW;
   }
@@ -1246,7 +1250,10 @@ function createEvent($user_id, $book_id, $memo, $number_of_pages, $event_date = 
   // check book reading done
   if($book_status == READING_FINISH || $book_status == READ_BEFORE) {
     $status = READING_FINISH;
-    $number_of_pages = $book_page_num;
+    // 総ページ数が未設定の本は入力されたページ数をそのまま残す
+    if ($book_page_num > 0) {
+      $number_of_pages = $book_page_num;
+    }
   }
 
   // Use NOW() to avoid 2038 problem
