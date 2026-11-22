@@ -663,6 +663,12 @@ ob_start();
                                 <strong>ヒント：</strong>「昔読んだ」を選択すると、読了日を過去の日付に設定できます。これにより、過去の読書履歴を正確に記録できます。
                             </p>
                         </div>
+                        <div class="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded text-sm">
+                            <p class="text-blue-800 dark:text-blue-300">
+                                <i class="fas fa-shopping-bag mr-1"></i>
+                                <strong>「いつか買う」の本を買ったら：</strong>本の詳細ページの「買った（未読にする）」ボタンを押すと、「買ったけどまだ読んでない」に移せます。読み始めたら、現在のページを入力して保存すると「読んでいるところ」になります。
+                            </p>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -678,14 +684,14 @@ ob_start();
                     <div>
                         <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-4">進捗の記録</h3>
                         <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
-                            <p class="text-gray-700 dark:text-gray-300 dark:text-gray-300 mb-4">本の詳細ページで「読書状況を編集」をクリックすると、以下の情報を更新できます：</p>
+                            <p class="text-gray-700 dark:text-gray-300 dark:text-gray-300 mb-4">本の詳細ページで、以下の情報を更新できます：</p>
                             <ul class="list-disc list-inside space-y-2 text-gray-700 dark:text-gray-300">
-                                <li>読書状況（上記の5つの状態）</li>
-                                <li>現在のページ数</li>
-                                <li>5段階評価</li>
-                                <li>感想・レビュー（URLは自動的にリンクに変換されます）</li>
-                                <li>タグの追加・編集</li>
-                                <li>読了日の手動設定</li>
+                                <li>現在のページ数：「進捗を更新」に入力して保存（「読んでいるところ」になります）</li>
+                                <li>読了：「読み終わった」ボタン</li>
+                                <li>「いつか買う」から「買ったけどまだ読んでない」へ：「買った（未読にする）」ボタン</li>
+                                <li>5段階評価・感想（URLは自動的にリンクに変換されます）：「レビューを編集」ボタン</li>
+                                <li>タグ：「タグを編集」（タグがない本は「タグを追加」）</li>
+                                <li>読了日：読み終わった本の書籍情報にある「読了日」の編集アイコン</li>
                             </ul>
                         </div>
                     </div>
@@ -799,7 +805,7 @@ ob_start();
                                     <div class="dark:text-gray-300">
                                         <strong class="text-gray-900 dark:text-gray-100">読了日の設定方法</strong>
                                         <p class="text-gray-600 dark:text-gray-400 text-sm mt-1">
-                                            本の詳細ページで「読書状況を編集」をクリックし、読了日フィールドで日付を選択します。
+                                            読み終わった本の詳細ページで、書籍情報にある「読了日」の編集アイコンをクリックし、日付を選択します。
                                         </p>
                                     </div>
                                 </div>
@@ -2973,9 +2979,9 @@ ob_start();
                                 
                                 <h4 class="font-semibold text-gray-900 mt-4">使い方:</h4>
                                 <ol class="list-decimal list-inside space-y-2 text-gray-700 dark:text-gray-300">
-                                    <li>読み終わった本の詳細ページで「読書状況を編集」をクリック</li>
+                                    <li>読み終わった本の詳細ページで「レビューを編集」をクリック</li>
                                     <li>感想欄に簡単な感想やメモを入力</li>
-                                    <li>「AI書評アシスタント」ボタンをクリック</li>
+                                    <li>「AI書評アシスタントを使う」ボタンをクリック</li>
                                     <li>生成された書評を確認し、必要に応じて編集</li>
                                 </ol>
                                 
@@ -3720,7 +3726,11 @@ ob_start();
                         </button>
                         <div x-show="openFaq === 2" x-transition class="px-6 pb-4">
                             <p class="text-gray-700 dark:text-gray-300 dark:text-gray-300">
-                                本の詳細ページで「読書状況を編集」をクリックすると、いつでも読書状況、ページ数、評価、感想を変更できます。
+                                「いつか買う」で登録した本は、本の詳細ページの「買った（未読にする）」ボタンで「買ったけどまだ読んでない」に変更できます。
+                                読み始めた本は、「進捗を更新」で現在のページを保存すると「読んでいるところ」になります。評価や感想は「レビューを編集」から変更できます。
+                            </p>
+                            <p class="text-gray-700 dark:text-gray-300 mt-2">
+                                上記以外の変更（例：「読んでいるところ」を「買ったけどまだ読んでない」に戻す）は、いったん本棚から削除して、正しい読書状況で登録し直してください。
                             </p>
                         </div>
                     </div>
