@@ -161,6 +161,30 @@ if (checkLogin()) {
         exit;
     }
 
+    // 購入済みマーク処理（「いつか買う」→「買ったけどまだ読んでない」）
+    // 評価・メモは変更しないため updateBook() は使わずステータスのみ更新する
+    if (isset($_POST['book_id']) && isset($_POST['action']) && $_POST['action'] === 'mark_as_purchased') {
+        requireCSRFToken();
+
+        $result = $g_db->query(
+            "UPDATE b_book_list SET status = ?, update_date = NOW() WHERE user_id = ? AND book_id = ? AND status = ?",
+            [NOT_STARTED, $mine_user_id, (int)$_POST['book_id'], BUY_SOMEDAY]
+        );
+
+        if (DB::isError($result)) {
+            error_log("mark_as_purchased failed: user_id=" . $mine_user_id . ", book_id=" . (int)$_POST['book_id']);
+        } else {
+            // 本棚の統計キャッシュをクリア（ステータス別冊数の即時反映）
+            if (file_exists(__DIR__ . '/library/cache.php')) {
+                require_once(__DIR__ . '/library/cache.php');
+                getCache()->delete('bookshelf_stats_' . md5((string)$mine_user_id));
+            }
+        }
+
+        header('Location: ' . $_SERVER['REQUEST_URI']);
+        exit;
+    }
+
     // 再読開始処理（読了済みの本を新しい読書エントリとして別途追加）
     if (isset($_POST['book_id']) && isset($_POST['action']) && $_POST['action'] === 'start_reread') {
         requireCSRFToken();

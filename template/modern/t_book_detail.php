@@ -1709,7 +1709,21 @@ ob_start();
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    
+
+                                                    <?php if ((int)$user_book_info['status'] === BUY_SOMEDAY): ?>
+                                                    <!-- いつか買う → 購入済み（未読）に変更 -->
+                                                    <form action="" method="post" class="flex items-center justify-between gap-2 bg-white dark:bg-gray-800 rounded-lg p-3 border border-blue-300 dark:border-blue-600">
+                                                        <?php csrfFieldTag(); ?>
+                                                        <input type="hidden" name="action" value="mark_as_purchased">
+                                                        <input type="hidden" name="book_id" value="<?php echo html($book['book_id']); ?>">
+                                                        <span class="text-sm text-gray-600 dark:text-gray-400">購入したら未読に移せます</span>
+                                                        <button type="submit"
+                                                                class="flex-shrink-0 bg-white dark:bg-gray-800 border border-blue-300 dark:border-blue-600 text-blue-700 dark:text-blue-300 py-1 px-3 rounded-lg hover:bg-blue-50 dark:hover:bg-gray-700 transition-colors text-sm font-medium">
+                                                            <i class="fas fa-shopping-bag mr-1"></i>買った（未読にする）
+                                                        </button>
+                                                    </form>
+                                                    <?php endif; ?>
+
                                                     <div class="mt-3">
                                                         <form action="" method="post" class="space-y-3 bg-white dark:bg-gray-800 rounded-lg p-3 border border-blue-300 dark:border-blue-600">
                                                             <?php csrfFieldTag(); ?>
