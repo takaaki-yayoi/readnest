@@ -1631,7 +1631,8 @@ if ($login_flag) {
     
     // 目標達成に必要な月間ペース
     $books_remaining = max(0, $yearly_goal - $user_stats['this_year_books']);
-    $months_remaining = 12 - date('n') + (date('j') / date('t')); // 残り月数（小数含む）
+    // 残り月数（小数含む）: 来月以降の月数 + 今月の残り日数割合（今日を含む）
+    $months_remaining = (12 - (int)date('n')) + (((int)date('t') - (int)date('j') + 1) / (int)date('t'));
     $required_monthly_pace = $months_remaining > 0 ? round($books_remaining / $months_remaining, 1) : 0;
     
     // 月間目標情報を取得
