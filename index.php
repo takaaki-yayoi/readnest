@@ -1560,47 +1560,8 @@ if ($login_flag) {
         }
     }
     
-    // 今月の読書連続記録を計算
-    $current_streak = 0;
-    
-    // データベースから直接計算（最適化版）
-    try {
-        $today = date('Y-m-d');
-
-        // 最適化: 1クエリで過去の全イベント日を取得してPHPで連続日数を計算
-        $streak_sql = "
-            SELECT DISTINCT DATE(event_date) as event_day
-            FROM b_book_event
-            WHERE user_id = ?
-            AND event IN (?, ?, ?)
-            AND event_date >= DATE_SUB(CURDATE(), INTERVAL 3 YEAR)
-            ORDER BY event_day DESC
-        ";
-        $event_days = $g_db->getAll($streak_sql, [$user_id, READING_NOW, READING_FINISH, 4], DB_FETCHMODE_ASSOC);
-
-        if (!DB::isError($event_days) && !empty($event_days)) {
-            // イベント日を配列に変換
-            $event_dates = array_column($event_days, 'event_day');
-
-            // 今日または昨日から開始
-            $check_date = $today;
-            if (!in_array($today, $event_dates)) {
-                $check_date = date('Y-m-d', strtotime('-1 day'));
-            }
-
-            // 連続日数をカウント（PHP内で高速処理）
-            while (in_array($check_date, $event_dates)) {
-                $current_streak++;
-                $check_date = date('Y-m-d', strtotime($check_date . ' -1 day'));
-
-                // 安全のため上限設定
-                if ($current_streak >= 1095) break;
-            }
-        }
-    } catch (Exception $e) {
-        error_log('Error calculating streak: ' . $e->getMessage());
-        $current_streak = 0;
-    }
+    // 読書連続記録を計算
+    $current_streak = calculateCurrentReadingStreak($user_id);
     
     // 達成度システムを読み込み
     require_once('library/achievement_system.php');

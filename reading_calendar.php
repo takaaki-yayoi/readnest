@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 // モダン設定を読み込み
 require_once('modern_config.php');
+require_once(dirname(__FILE__) . '/library/achievement_system.php');
 
 // ログインチェック
 $login_flag = checkLogin();
@@ -130,7 +131,7 @@ foreach ($reading_days as $day) {
 
 // 今月の統計を計算
 $total_reading_days = count($reading_days ?? []);
-$current_streak = calculateCurrentStreak($user_id);
+$current_streak = calculateCurrentReadingStreak($user_id);
 $longest_streak = calculateLongestStreak($user_id, $year, $month);
 
 // ヒートマップデータの取得（ヒートマップビューの場合）
@@ -205,51 +206,6 @@ function getYearlyReadingData($user_id, $year) {
     }
     
     return $data;
-}
-
-// 読書連続記録を計算する関数
-function calculateCurrentStreak($user_id) {
-    global $g_db;
-
-    $today = date('Y-m-d');
-    $check_date = $today;
-    $streak = 0;
-
-    // まず今日の記録があるか確認（進捗更新も含む）
-    $sql = "SELECT COUNT(*) FROM b_book_event
-            WHERE user_id = ? AND DATE(event_date) = ?
-            AND event IN (?, ?, ?)";
-    $today_count = $g_db->getOne($sql, [$user_id, $today, READING_NOW, READING_FINISH, 4]); // 4 = 進捗更新
-
-    if ($today_count > 0) {
-        $has_today_record = true;
-    } else {
-        // 今日の記録がなければ昨日から開始
-        $check_date = date('Y-m-d', strtotime('-1 day'));
-    }
-
-    // 今日から遡って連続記録を確認（上限を撤廃し、実際の記録がある限りカウント）
-    // ただし、パフォーマンス考慮で最大3年（約1095日）まで
-    for ($i = 0; $i < 1095; $i++) {
-        $sql = "SELECT COUNT(*) FROM b_book_event
-                WHERE user_id = ?
-                AND DATE(event_date) = ?
-                AND event IN (?, ?, ?)";
-
-        $count = $g_db->getOne($sql, [$user_id, $check_date, READING_NOW, READING_FINISH, 4]);
-
-        if ($count > 0) {
-            $streak++;
-        } else {
-            // 記録がない日が見つかったら終了
-            break;
-        }
-
-        // 次の日（過去に遡る）
-        $check_date = date('Y-m-d', strtotime($check_date . ' -1 day'));
-    }
-
-    return $streak;
 }
 
 // 最長連続記録を計算

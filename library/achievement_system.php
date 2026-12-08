@@ -239,3 +239,43 @@ function getMotivationalMessage(int $streak, int $level, array $pace_rating): st
     // ランダムに1つ選択
     return !empty($messages) ? $messages[array_rand($messages)] : "今日も読書を楽しみましょう！";
 }
+/**
+ * 現在の読書連続記録（日数）を計算
+ *
+ * 今日に記録があれば今日から、なければ昨日から遡って、
+ * 読書中・読了・進捗更新のいずれかがある日が続く日数を数える。上限は設けない。
+ */
+function calculateCurrentReadingStreak($user_id): int {
+    global $g_db;
+
+    $sql = "
+        SELECT DISTINCT DATE(event_date) AS event_day
+        FROM b_book_event
+        WHERE user_id = ?
+        AND event IN (?, ?, ?)
+    ";
+    $rows = $g_db->getAll($sql, [$user_id, READING_NOW, READING_FINISH, 4], DB_FETCHMODE_ASSOC); // 4 = 進捗更新
+
+    if (DB::isError($rows)) {
+        error_log('calculateCurrentReadingStreak error: ' . $rows->getMessage());
+        return 0;
+    }
+    if (empty($rows)) {
+        return 0;
+    }
+
+    $event_days = array_flip(array_column($rows, 'event_day'));
+
+    $check = new DateTime('today');
+    if (!isset($event_days[$check->format('Y-m-d')])) {
+        $check->modify('-1 day');
+    }
+
+    $streak = 0;
+    while (isset($event_days[$check->format('Y-m-d')])) {
+        $streak++;
+        $check->modify('-1 day');
+    }
+
+    return $streak;
+}
