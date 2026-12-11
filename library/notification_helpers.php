@@ -151,6 +151,11 @@ function createMonthlyReportNotification($user_id, $year, $month, $report_data) 
 function getUnreadNotificationCount($user_id, $type = null) {
     global $g_db;
 
+    // DB接続失敗時のエラー画面（t_base.php）からも呼ばれるため、未接続なら0を返す
+    if (!is_object($g_db)) {
+        return 0;
+    }
+
     $sql = "SELECT COUNT(*) FROM b_notifications WHERE user_id = ? AND is_read = 0";
     $params = [$user_id];
 

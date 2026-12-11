@@ -52,7 +52,12 @@ function getNavClass($page_path, $active_class = 'text-readnest-primary dark:tex
  */
 function getReadingCount($user_id) {
     global $g_db;
-    
+
+    // DB接続失敗時のエラー画面（t_base.php）からも呼ばれるため、未接続なら0を返す
+    if (!is_object($g_db)) {
+        return 0;
+    }
+
     $sql = "SELECT COUNT(*) FROM b_book_list WHERE user_id = ? AND status = ?";
     $count = $g_db->getOne($sql, array($user_id, READING_NOW));
     

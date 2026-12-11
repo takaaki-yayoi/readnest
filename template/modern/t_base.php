@@ -437,10 +437,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 // ナビゲーションヘルパーを読み込み
                 require_once(dirname(dirname(dirname(__FILE__))) . '/library/navigation_helper.php');
 
+                // DB接続失敗時のエラー画面からも読み込まれるため、DB依存の処理は接続済みのときだけ行う
+                // （エラーハンドラ内の require ではグローバル変数がスコープ外なので $GLOBALS で判定）
+                $tb_db_available = isset($GLOBALS['g_db']) && is_object($GLOBALS['g_db']);
+
                 // 読書中の本の数を取得
                 $reading_count = 0;
                 $unread_notification_count = 0;
-                if (isset($_SESSION['AUTH_USER'])) {
+                if ($tb_db_available && isset($_SESSION['AUTH_USER'])) {
                     $reading_count = getReadingCount($_SESSION['AUTH_USER']);
 
                     // 通知ヘルパーを読み込み、未読件数を取得
@@ -741,11 +745,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     $current_user_photo = '/img/no-image-user.png';
                     $current_user_nickname = 'ユーザー';
                     
-                    if (function_exists('getProfilePhotoURL')) {
+                    if ($tb_db_available && function_exists('getProfilePhotoURL')) {
                         $current_user_photo = getProfilePhotoURL($_SESSION['AUTH_USER']);
                     }
                     
-                    if (function_exists('getNickname')) {
+                    if ($tb_db_available && function_exists('getNickname')) {
                         $nickname = getNickname($_SESSION['AUTH_USER']);
                         if ($nickname) {
                             $current_user_nickname = $nickname;
@@ -804,7 +808,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                                 <a href="/report/<?php echo date('Y'); ?>" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
                                     <i class="fas fa-calendar-alt mr-2 text-orange-500"></i> 年間レポート
                                 </a>
-                                <?php if (function_exists('isAdmin') && isAdmin()): ?>
+                                <?php if ($tb_db_available && function_exists('isAdmin') && isAdmin()): ?>
                                 <hr class="my-1">
                                 <a href="/admin/" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
                                     <i class="fas fa-shield-alt mr-2"></i> 管理画面
@@ -989,7 +993,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     <a href="/account.php" class="block py-2 text-gray-700 hover:text-book-primary-600">
                         <i class="fas fa-cog mr-3 w-4"></i> 設定
                     </a>
-                    <?php if (function_exists('isAdmin') && isAdmin()): ?>
+                    <?php if ($tb_db_available && function_exists('isAdmin') && isAdmin()): ?>
                     <a href="/admin/" class="block py-2 text-gray-700 hover:text-book-primary-600">
                         <i class="fas fa-shield-alt mr-3 w-4"></i> 管理画面
                     </a>

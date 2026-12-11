@@ -96,6 +96,9 @@ function error_handler($errno, $errstr, $errfile, $errline) {
     $error_line = $errline;
     $error_trace = $trace;
     
+    // エラー画面をページキャッシュ（library/anon_page_cache.php）に保存させないための目印
+    $GLOBALS['g_error_page_rendered'] = true;
+
     // モダンテンプレートを優先的に使用
     if (file_exists(TPLDIR . 'modern/t_error.php')) {
       require TPLDIR . 'modern/t_error.php';
