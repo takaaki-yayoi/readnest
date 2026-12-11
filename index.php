@@ -12,6 +12,10 @@ if (!defined('DEBUG_MODE')) {
     define('DEBUG_MODE', false);
 }
 
+// 未ログイン向けのキャッシュがあれば、DB接続の前に返して終了する（2026-12 DB同時接続枯渇の対策）
+require_once(dirname(__FILE__) . '/library/anon_page_cache.php');
+anonPageCacheServe();
+
 // ブラウザキャッシュ制御を先に設定
 require_once(dirname(__FILE__) . '/library/cache_headers.php');
 setCacheControlHeaders();
@@ -29,6 +33,10 @@ require_once(dirname(__FILE__) . '/library/add_book_link_helper.php');
 
 // ログインチェック
 $login_flag = checkLogin();
+if (!$login_flag) {
+    // 描画結果を未ログイン向けキャッシュとして保存する
+    anonPageCacheStartCapture();
+}
 $mine_user_id = '';
 $my_recent_books = [];
 $next_to_read = ['reading' => [], 'tsundoku_by_fav' => []];
