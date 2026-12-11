@@ -58,6 +58,86 @@ function anonGateApplies(): bool {
 }
 
 /**
+ * 遮断対象国（library/data/geo_block_list.php、cron/update_geo_block_list.php で生成）のIPか
+ *
+ * 2026-12、中国の多数の都市から参照元なしのヘッドレスブラウザ巡回が続き、DB接続を食い潰した。
+ * 日本語の読書サービスに正規の利用はまず無いので、未ログインのアクセスは遮断する。
+ * リストが無い・読めない場合は遮断しない（サイトを止めないことを優先）。
+ */
+function anonGateIsBlockedCountry(string $ip): bool {
+    $file = __DIR__ . '/data/geo_block_list.php';
+    if ($ip === '' || !is_file($file)) {
+        return false;
+    }
+    $list = include $file;
+    if (!is_array($list)) {
+        return false;
+    }
+
+    if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+        $needle = ip2long($ip);
+        $ranges = $list['v4'] ?? [];
+        $cmp = fn($a, $b) => $a <=> $b;
+    } elseif (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+        $needle = bin2hex(inet_pton($ip));
+        $ranges = $list['v6'] ?? [];
+        // 固定長(32桁)の16進文字列。数字だけの文字列を <= で比べると数値比較になり桁あふれで誤るため strcmp を使う
+        $cmp = 'strcmp';
+    } else {
+        return false;
+    }
+
+    // 範囲は開始位置で並び、重なりが無いので二分探索で「開始 <= IP」となる最後の範囲を探す
+    $lo = 0;
+    $hi = count($ranges) - 1;
+    while ($lo <= $hi) {
+        $mid = ($lo + $hi) >> 1;
+        if ($cmp($ranges[$mid][0], $needle) <= 0) {
+            if ($cmp($needle, $ranges[$mid][1]) <= 0) {
+                return true;
+            }
+            $lo = $mid + 1;
+        } else {
+            $hi = $mid - 1;
+        }
+    }
+    return false;
+}
+
+/**
+ * 遮断対象国からの未ログインアクセスを 403 で終了する
+ * スロット制限と違い、ログイン・登録等のPOSTも対象にする（ボットによる登録・ログイン試行も防ぐ）
+ */
+function anonGateBlockCountry(): void {
+    if (PHP_SAPI === 'cli') {
+        return;
+    }
+    if (!empty($_SESSION['AUTH_USER']) || !empty($_COOKIE['AUTOLOGIN'])) {
+        return;
+    }
+    $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
+    if (stripos($auth, 'Bearer ') === 0) {
+        return;
+    }
+
+    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    if (!anonGateIsBlockedCountry($ip)) {
+        return;
+    }
+
+    $dir = BASEDIR . '/cache/anon_gate';
+    if (is_dir($dir) || @mkdir($dir, 0755, true)) {
+        anonGateLogOncePerMinute($dir . '/last_geo_log', 'GEO_BLOCK', 'blocked');
+    }
+
+    http_response_code(403);
+    header('Cache-Control: no-store');
+    header('Content-Type: text/plain; charset=UTF-8');
+    echo "Forbidden\n";
+    exit;
+}
+
+/**
  * スロットを1つ確保する。確保できなければ 503 を返して終了する
  */
 function anonGateAcquire(): void {
@@ -86,7 +166,7 @@ function anonGateAcquire(): void {
         fclose($fp);
     }
 
-    anonGateLogRejection($dir);
+    anonGateLogOncePerMinute($dir . '/last_log', 'ANON_GATE', 'slots full (' . ANON_DB_SLOTS . ') rejected');
 
     http_response_code(503);
     header('Retry-After: 30');
@@ -103,11 +183,10 @@ function anonGateAcquire(): void {
 }
 
 /**
- * 拒否の発生を記録する。攻撃中にログが肥大しないよう1分に1行まで
+ * 拒否の発生を記録する。攻撃中にログが肥大しないよう種類ごとに1分に1行まで
  * 巡回元の特定に使うため、その時点のIPとUser-Agentを残す
  */
-function anonGateLogRejection(string $dir): void {
-    $marker = $dir . '/last_log';
+function anonGateLogOncePerMinute(string $marker, string $tag, string $message): void {
     $last = @filemtime($marker);
     if ($last !== false && $last > time() - 60) {
         return;
@@ -115,9 +194,10 @@ function anonGateLogRejection(string $dir): void {
     @touch($marker);
 
     $line = sprintf(
-        "[%s] [ANON_GATE] slots full (%d) rejected ip=%s uri=%s ua=%s\n",
+        "[%s] [%s] %s ip=%s uri=%s ua=%s\n",
         date('Y-m-d H:i:s'),
-        ANON_DB_SLOTS,
+        $tag,
+        $message,
         $_SERVER['REMOTE_ADDR'] ?? '',
         substr((string)($_SERVER['REQUEST_URI'] ?? ''), 0, 200),
         substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 200)
@@ -129,4 +209,5 @@ function anonGateLogRejection(string $dir): void {
     }
 }
 
+anonGateBlockCountry();
 anonGateAcquire();
