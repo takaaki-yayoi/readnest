@@ -4,6 +4,9 @@ if(!defined('CONFIG')) {
   die('reference for this file is not allowed.');
 }
 
+// 著者名の分割・リンク生成
+require_once(dirname(dirname(__DIR__)) . '/library/author_helpers.php');
+
 // コンテンツ部分を生成
 ob_start();
 ?>
@@ -184,7 +187,8 @@ ob_start();
                            value="<?php echo html($form_data['author']); ?>"
                            required
                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-readnest-primary focus:border-transparent dark:bg-gray-700 dark:text-gray-200 dark:placeholder-gray-400"
-                           placeholder="著者名を入力してください">
+                           maxlength="<?php echo AUTHOR_MAX_LENGTH; ?>"
+                           placeholder="著者名を入力してください（複数の場合は「, 」で区切る）">
                 </div>
                 
                 <!-- ページ数（必須） -->

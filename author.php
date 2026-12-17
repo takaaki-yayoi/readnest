@@ -6,6 +6,8 @@
 require_once('modern_config.php');
 require_once('library/author_info_fetcher.php');
 
+require_once('library/author_helpers.php');
+
 // 作家名を取得
 $author_name = $_GET['name'] ?? '';
 
@@ -62,6 +64,21 @@ $popular_books_sql = "
 $popular_books = $g_db->getAll($popular_books_sql, [$author_name], DB_FETCHMODE_ASSOC);
 if (DB::isError($popular_books)) {
     $popular_books = [];
+}
+
+// 「A, B」のような連結著者のページなら、個別の作家ページへの導線を出す
+$individual_authors = splitAuthors($author_name);
+
+// 単著が無い作家（アンソロジーや共著だけで登録されている作家）は共著の本を出す
+if (count($individual_authors) === 1
+    && is_array($stats) && (int)($stats['total_books'] ?? 0) === 0) {
+    // 全件走査になるため、ボット巡回で多発しないよう未ログイン時はキャッシュのみ使う
+    $coauthored = findCoauthoredBooks($author_name, (bool)$login_flag);
+    if ($coauthored['total_books'] > 0) {
+        $stats['total_books'] = $coauthored['total_books'];
+        $stats['total_readers'] = $coauthored['total_readers'];
+        $popular_books = $coauthored['books'];
+    }
 }
 
 // ReadNest自身が持つ事実だけで作る「読まれ方」データ。

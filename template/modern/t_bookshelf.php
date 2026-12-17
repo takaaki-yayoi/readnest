@@ -6,6 +6,9 @@ if(!defined('CONFIG')) {
 
 require_once(dirname(dirname(__DIR__)) . '/library/affiliate_helper.php');
 
+// 著者名の分割・リンク生成
+require_once(dirname(dirname(__DIR__)) . '/library/author_helpers.php');
+
 // コンテンツ部分を生成
 ob_start();
 
@@ -752,12 +755,8 @@ if (isset($breadcrumbs)) {
                     <!-- 著者 -->
                     <?php if (!empty($book['author'])): ?>
                     <p class="text-xs line-clamp-1 mb-2">
-                        <a href="/author.php?name=<?php echo urlencode($book['author']); ?>" 
-                           class="text-blue-600 dark:text-blue-400 hover:text-readnest-primary hover:underline transition-colors inline-flex items-center gap-1 group"
-                           title="<?php echo html($book['author']); ?>の作家情報を見る">
-                            <i class="fas fa-user-edit text-[10px] text-gray-400 dark:text-gray-500 group-hover:text-readnest-primary transition-colors"></i>
-                            <span><?php echo html($book['author']); ?></span>
-                        </a>
+                        <i class="fas fa-user-edit text-[10px] text-gray-400 dark:text-gray-500"></i>
+                        <?php echo renderAuthorLinks($book['author'], 'text-blue-600 dark:text-blue-400 hover:text-readnest-primary hover:underline transition-colors'); ?>
                     </p>
                     <?php else: ?>
                     <p class="text-xs text-gray-500 line-clamp-1 mb-2">著者不明</p>

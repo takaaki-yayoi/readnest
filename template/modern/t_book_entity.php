@@ -11,6 +11,9 @@ if(!defined('CONFIG')) {
 // ヘルパー関数を読み込み
 require_once(dirname(dirname(__DIR__)) . '/library/form_helpers.php');
 
+// 著者名の分割・リンク生成
+require_once(dirname(dirname(__DIR__)) . '/library/author_helpers.php');
+
 // メインコンテンツを生成
 ob_start();
 ?>
@@ -83,11 +86,7 @@ ob_start();
                 <?php if (!empty($book_info['author'])): ?>
                 <p class="text-xl mb-4">
                     <i class="fas fa-user-edit mr-2 opacity-90"></i>
-                    <a href="/author.php?name=<?php echo urlencode($book_info['author']); ?>" 
-                       class="hover:underline hover:text-white/90 transition-colors"
-                       title="<?php echo htmlspecialchars($book_info['author']); ?>の他の作品を見る">
-                        <?php echo htmlspecialchars($book_info['author']); ?>
-                    </a>
+                    <?php echo renderAuthorLinks($book_info['author'], 'hover:underline hover:text-white/90 transition-colors', 'の他の作品を見る'); ?>
                 </p>
                 <?php endif; ?>
                 
@@ -488,12 +487,9 @@ ob_start();
         </div>
         
         <?php if (!empty($book_info['author'])): ?>
-        <div class="mt-4 text-center">
-            <a href="/author.php?name=<?php echo urlencode($book_info['author']); ?>" 
-               class="inline-flex items-center text-sm text-readnest-primary hover:underline">
-                <i class="fas fa-arrow-right mr-1"></i>
-                <?php echo htmlspecialchars($book_info['author']); ?>の作品をもっと見る
-            </a>
+        <div class="mt-4 text-center text-sm text-readnest-primary">
+            <i class="fas fa-arrow-right mr-1"></i>
+            <?php echo renderAuthorLinks($book_info['author'], 'hover:underline', 'の作品をもっと見る'); ?>の作品をもっと見る
         </div>
         <?php endif; ?>
     </div>

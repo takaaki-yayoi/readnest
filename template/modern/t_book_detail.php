@@ -8,6 +8,9 @@ if(!defined('CONFIG')) {
 require_once(dirname(dirname(__DIR__)) . '/library/form_helpers.php');
 require_once(dirname(dirname(__DIR__)) . '/library/affiliate_helper.php');
 
+// 著者名の分割・リンク生成
+require_once(dirname(dirname(__DIR__)) . '/library/author_helpers.php');
+
 // 追加のヘッド要素
 ob_start();
 ?>
@@ -233,11 +236,7 @@ ob_start();
                                 <div class="text-lg text-gray-700 dark:text-gray-300 mb-3">
                                     <?php if (!empty($book['author'])): ?>
                                         <div class="flex items-center justify-center space-x-2">
-                                            <a href="/author.php?name=<?php echo urlencode($book['author']); ?>"
-                                               class="text-readnest-primary hover:text-readnest-primary-dark underline transition-colors"
-                                               title="<?php echo html($book['author']); ?>の作家情報を見る">
-                                                <?php echo html($book['author']); ?>
-                                            </a>
+                                            <span><?php echo renderAuthorLinks($book['author'], 'text-readnest-primary hover:text-readnest-primary-dark underline transition-colors'); ?></span>
                                             <?php if (isset($is_book_owner) && $is_book_owner): ?>
                                             <button onclick="showAuthorEditForm()" class="text-blue-600 hover:text-blue-800 text-sm" title="著者を編集">
                                                 <i class="fas fa-edit"></i>
@@ -261,8 +260,8 @@ ob_start();
                                             <input type="hidden" name="action" value="update_author">
                                             <input type="hidden" name="book_id" value="<?php echo html($book['book_id']); ?>">
                                             <input type="text" name="author" value="<?php echo html($book['author'] ?? ''); ?>"
-                                                   class="w-48 px-3 py-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded text-base focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
-                                                   placeholder="著者名" maxlength="100" required>
+                                                   class="flex-1 min-w-0 max-w-md px-3 py-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded text-base focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
+                                                   placeholder="著者名（複数の場合は「, 」で区切る）" maxlength="<?php echo AUTHOR_MAX_LENGTH; ?>" required>
                                             <button type="submit" class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm" title="保存">
                                                 <i class="fas fa-check"></i>
                                             </button>
@@ -2198,12 +2197,9 @@ ob_start();
                 </div>
 
                 <?php if (!empty($book['author'])): ?>
-                <div class="mt-4 text-center">
-                    <a href="/author.php?name=<?php echo urlencode($book['author']); ?>"
-                       class="inline-flex items-center text-sm text-readnest-primary hover:underline">
-                        <i class="fas fa-arrow-right mr-1"></i>
-                        <?php echo html($book['author']); ?>の作品をもっと見る
-                    </a>
+                <div class="mt-4 text-center text-sm text-readnest-primary">
+                    <i class="fas fa-arrow-right mr-1"></i>
+                    <?php echo renderAuthorLinks($book['author'], 'hover:underline', 'の作品をもっと見る'); ?>の作品をもっと見る
                 </div>
                 <?php endif; ?>
             </div>

@@ -21,6 +21,12 @@ ob_start();
             <p class="text-lg sm:text-xl text-white opacity-90">
                 作家紹介
             </p>
+            <?php if (count($individual_authors) > 1): ?>
+            <p class="mt-4 text-sm">
+                それぞれの作家ページ:
+                <?php echo renderAuthorLinks($author_name, 'underline'); ?>
+            </p>
+            <?php endif; ?>
         </div>
     </div>
 </section>

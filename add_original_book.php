@@ -11,6 +11,7 @@ require_once('modern_config.php');
 
 // フォームヘルパーを読み込み
 require_once(dirname(__FILE__) . '/library/form_helpers.php');
+require_once(dirname(__FILE__) . '/library/author_helpers.php');
 
 // ログインチェック
 if (!checkLogin()) {
@@ -50,8 +51,8 @@ function validateBookAuthor(string $author): array {
     
     if (empty($author)) {
         $errors[] = "著者名を入力してください。";
-    } elseif (mb_strlen($author) > 100) {
-        $errors[] = "著者名は100文字以内で入力してください。";
+    } elseif (mb_strlen($author) > AUTHOR_MAX_LENGTH) {
+        $errors[] = "著者名は" . AUTHOR_MAX_LENGTH . "文字以内で入力してください。";
     }
     
     return $errors;
