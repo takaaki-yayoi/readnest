@@ -83,7 +83,7 @@ function ipv6Mask(string $bin, int $prefix, bool $fillOnes): string {
 
 /**
  * 開始位置で並べ、重なり・隣接する範囲をまとめる（検索を二分探索で行うため）
- * IPv6 は固定長の16進文字列。数字だけの文字列は <=> 等で数値比較されて誤るため $cmp に strcmp を渡す
+ * IPv6 は固定長の16進文字列。"24003e00..." のような値は指数表記の数値と解釈され、<=> 等だと数値比較になって誤るため $cmp に strcmp を渡す
  */
 function mergeRanges(array $ranges, callable $cmp, callable $isAdjacent): array {
     usort($ranges, fn($a, $b) => $cmp($a[0], $b[0]));

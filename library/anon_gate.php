@@ -81,7 +81,7 @@ function anonGateIsBlockedCountry(string $ip): bool {
     } elseif (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
         $needle = bin2hex(inet_pton($ip));
         $ranges = $list['v6'] ?? [];
-        // 固定長(32桁)の16進文字列。数字だけの文字列を <= で比べると数値比較になり桁あふれで誤るため strcmp を使う
+        // 固定長(32桁)の16進文字列。"24003e00..." のような値は指数表記の数値と解釈され、<= だと数値比較になって誤るため strcmp を使う
         $cmp = 'strcmp';
     } else {
         return false;
