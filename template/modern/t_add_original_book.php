@@ -323,8 +323,8 @@ document.addEventListener('DOMContentLoaded', function() {
     
     if (authorInput) {
         authorInput.addEventListener('input', function() {
-            if (this.value.length > 100) {
-                this.setCustomValidity('著者名は100文字以内で入力してください。');
+            if (this.value.length > <?php echo AUTHOR_MAX_LENGTH; ?>) {
+                this.setCustomValidity('著者名は<?php echo AUTHOR_MAX_LENGTH; ?>文字以内で入力してください。');
             } else {
                 this.setCustomValidity('');
             }
