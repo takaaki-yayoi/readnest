@@ -1232,7 +1232,7 @@ ob_start();
                             <div class="bg-amber-50 rounded-lg border-2 border-amber-200 mb-6">
                                 <div class="p-4">
                                     <h2 class="text-lg font-bold text-amber-800 mb-3 flex items-center">
-                                        <i class="fas fa-star mr-2"></i>📝 レビュー
+                                        <i class="fas fa-star mr-2"></i>レビュー
                                         <span class="text-sm font-normal text-amber-600 ml-2">
                                             （<?php echo html($public_user_review['nickname']); ?>さんのレビュー）
                                         </span>
@@ -1340,7 +1340,7 @@ ob_start();
                                     <div class="p-4">
                                         <h2 class="text-lg font-bold text-blue-800 dark:text-blue-200 mb-3 flex items-center justify-between">
                                             <span>
-                                                <i class="fas fa-chart-line mr-2"></i>📊 読書進捗
+                                                <i class="fas fa-chart-line mr-2"></i>読書進捗
                                             </span>
                                             <?php if (isset($is_book_owner) && $is_book_owner): ?>
                                             <a href="/reading_history_edit.php?book_id=<?php echo $book['book_id']; ?>" 
@@ -1818,7 +1818,7 @@ ob_start();
                                     <div class="bg-amber-50 rounded-lg border-2 border-amber-200">
                                     <div class="p-4">
                                         <h2 class="text-lg font-bold text-amber-800 mb-3 flex items-center">
-                                            <i class="fas fa-star mr-2"></i>📝 あなたのレビュー
+                                            <i class="fas fa-star mr-2"></i>あなたのレビュー
                                         </h2>
                                         
                                         <!-- 現在のレビュー表示 -->
