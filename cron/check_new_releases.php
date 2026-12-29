@@ -49,11 +49,8 @@ $g_db->query("
     ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
 ");
 
-// notification_typeにnew_releaseを追加（既に存在してもエラーにならないようtry）
-$g_db->query("
-    ALTER TABLE b_notifications
-    MODIFY COLUMN notification_type ENUM('like', 'monthly_report', 'new_release') NOT NULL
-");
+// notification_typeに不足している通知タイプがあれば追加
+ensureNotificationTypes();
 
 // 全ユーザーのお気に入り作家を集約（2冊以上読了 or 平均4.0以上）
 $fav_authors_sql = "

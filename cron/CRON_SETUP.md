@@ -75,7 +75,7 @@
 # 毎月1日午前9時に実行
 0 9 1 * * /usr/bin/php /home/icotfeels/readnest.jp/public_html/cron/generate_monthly_notifications.php
 ```
-- **目的**: 前月に読書活動があったユーザーに月間レポート通知を送信
+- **目的**: 前月に読書活動があったユーザーに月間レポート通知を送信。1月は前年に1冊以上読了したユーザーに年間レポート通知も送信
 - **影響**: ユーザーエンゲージメントの向上
 - **注意**: b_notificationsテーブルが必要
 

@@ -798,7 +798,7 @@ ob_start();
                                         <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-1 ml-1">
                                             <li><i class="fas fa-fire text-orange-500 mr-1.5"></i><strong>記録忘れリマインダー</strong>：ストリーク継続中で当日未記録の夜21時</li>
                                             <li><i class="fas fa-book text-yellow-500 mr-1.5"></i><strong>新刊通知</strong>：お気に入り作家の新刊が見つかった時</li>
-                                            <li><i class="fas fa-chart-bar text-blue-500 mr-1.5"></i><strong>月間レポート</strong>：毎月1日朝、前月の振り返り</li>
+                                            <li><i class="fas fa-chart-bar text-blue-500 mr-1.5"></i><strong>月間レポート</strong>：毎月1日朝、前月の振り返り（1月は前年の年間レポート）</li>
                                             <li><i class="fas fa-trophy text-purple-500 mr-1.5"></i><strong>ストリーク節目祝い</strong>：7日 / 30日 / 100日 / 365日 等を達成した夜</li>
                                         </ul>
                                     </div>

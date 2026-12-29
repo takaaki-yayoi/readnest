@@ -84,6 +84,10 @@ ob_start();
                         <div class="w-12 h-12 rounded-full bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center">
                             <i class="fas fa-chart-bar text-teal-500 text-lg"></i>
                         </div>
+                    <?php elseif ($notification['notification_type'] === 'yearly_report'): ?>
+                        <div class="w-12 h-12 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
+                            <i class="fas fa-calendar-alt text-orange-500 text-lg"></i>
+                        </div>
                     <?php else: ?>
                         <div class="w-12 h-12 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
                             <i class="fas fa-bell text-gray-500 text-lg"></i>

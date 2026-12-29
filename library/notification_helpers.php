@@ -11,7 +11,7 @@ if (!defined('CONFIG')) {
  * 通知を作成
  *
  * @param int $user_id 通知先ユーザーID
- * @param string $type 通知タイプ ('like', 'monthly_report')
+ * @param string $type 通知タイプ ('like', 'monthly_report', 'new_release', 'yearly_report')
  * @param string $title 通知タイトル
  * @param array $options オプション（message, data, link_url, actor_user_id, target_type, target_id）
  * @return int|false 作成された通知ID、失敗時はfalse
@@ -139,6 +139,86 @@ function createMonthlyReportNotification($user_id, $year, $month, $report_data) 
         ],
         'link_url' => "/report/{$year}/{$month}"
     ]);
+}
+
+/**
+ * 年間レポート通知を作成（同じ年の通知が既にあれば作成しない）
+ *
+ * @param int $user_id ユーザーID
+ * @param int $year 年
+ * @param int $books_finished 年間の読了冊数
+ * @return int|false 作成された通知ID、作成済みまたは失敗時はfalse
+ */
+function createYearlyReportNotification($user_id, $year, $books_finished) {
+    global $g_db;
+
+    $link_url = "/report/{$year}";
+
+    $existing = $g_db->getOne(
+        "SELECT COUNT(*) FROM b_notifications
+         WHERE user_id = ? AND notification_type = 'yearly_report' AND link_url = ?",
+        [$user_id, $link_url]
+    );
+    if (DB::isError($existing)) {
+        error_log('Failed to check yearly report notification: ' . $existing->getMessage());
+        return false;
+    }
+    if ((int)$existing > 0) {
+        return false;
+    }
+
+    return createNotification($user_id, 'yearly_report', "{$year}年の読書レポートができました", [
+        'message' => "1年間で{$books_finished}冊読みました！",
+        'data' => [
+            'year' => $year,
+            'books_finished' => $books_finished
+        ],
+        'link_url' => $link_url
+    ]);
+}
+
+/**
+ * b_notifications.notification_type に必要な通知タイプが揃っているか確認し、不足分だけ追加する
+ *
+ * 既存のタイプは消さない。通知タイプを増やすときはここの一覧に追加する。
+ *
+ * @return bool 必要なタイプが揃っていればtrue
+ */
+function ensureNotificationTypes() {
+    global $g_db;
+
+    $required = ['like', 'monthly_report', 'new_release', 'yearly_report'];
+
+    $column = $g_db->getRow(
+        "SHOW COLUMNS FROM b_notifications LIKE 'notification_type'",
+        [],
+        DB_FETCHMODE_ASSOC
+    );
+    if (DB::isError($column) || empty($column['Type'])) {
+        error_log('Failed to read notification_type column');
+        return false;
+    }
+
+    // ENUM以外の型なら値の追加は不要
+    if (stripos($column['Type'], 'enum(') !== 0) {
+        return true;
+    }
+
+    preg_match_all("/'([^']*)'/", $column['Type'], $matches);
+    $missing = array_diff($required, $matches[1]);
+    if (empty($missing)) {
+        return true;
+    }
+
+    $types = "'" . implode("', '", array_merge($matches[1], $missing)) . "'";
+    $result = $g_db->query(
+        "ALTER TABLE b_notifications MODIFY COLUMN notification_type ENUM({$types}) NOT NULL"
+    );
+    if (DB::isError($result)) {
+        error_log('Failed to add notification types: ' . $result->getMessage());
+        return false;
+    }
+    return true;
 }
 
 /**
