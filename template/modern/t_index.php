@@ -734,6 +734,13 @@ $icon = $type_icons[$type] ?? 'bullhorn';
         <div class="text-center mb-6 sm:mb-8">
             <h2 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">あなたの読書記録</h2>
         </div>
+        <?php if ((int)date('n') === 1): // 1月の間だけ前年のレポートへのリンクを表示 ?>
+        <div class="text-center mb-4">
+            <a href="/report/<?php echo (int)date('Y') - 1; ?>" class="text-sm text-gray-600 dark:text-gray-400 hover:underline">
+                <?php echo (int)date('Y') - 1; ?>年の読書を振り返る <i class="fas fa-arrow-right text-xs"></i>
+            </a>
+        </div>
+        <?php endif; ?>
         
         <!-- 統計グリッド - レスポンシブ対応 -->
         <div class="grid grid-cols-2 xs:grid-cols-2 sm:grid-cols-3 tablet:grid-cols-6 gap-2 sm:gap-3 md:gap-4 text-center mb-6 sm:mb-8">
